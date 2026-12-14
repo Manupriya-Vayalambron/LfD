@@ -2,29 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Multilingual Alphabet LfD Recorder</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#182033;touch-action:none}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#182033;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 header{background:#142d78;color:white;padding:14px 18px}
 header h1{margin:0;font-size:21px}
 header p{margin:4px 0 0;font-size:12px;opacity:.85}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:white;border-bottom:1px solid #dce1ed}
+.toolbar,.actions,.data{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 12px;background:white}
+.toolbar{padding-top:12px}
+.data{padding-bottom:12px;border-bottom:1px solid #dce1ed}
 label{font-size:12px;font-weight:bold}
 select,input,button{font:inherit}
-select,input{height:36px;border:1px solid #c9d0df;border-radius:7px;padding:0 9px;background:white}
-button{height:36px;border:0;border-radius:7px;padding:0 13px;cursor:pointer;font-weight:bold}
+select,input{height:36px;border:1px solid #c9d0df;border-radius:7px;padding:0 9px;background:white;color:#182033}
+button{height:36px;border:0;border-radius:7px;padding:0 13px;cursor:pointer;font-weight:bold;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
 .primary{background:#142d78;color:white}.secondary{background:#e9edf6;color:#182033}.danger{background:#b42318;color:white}
+.check{display:flex;align-items:center;gap:4px}
+.check input{width:18px;height:18px}
 #status{margin-left:auto;font-size:12px;color:#475467}
 .canvas-wrap{padding:14px;display:flex;justify-content:center}
 .canvas-box{width:min(96vw,900px);height:min(68vh,650px);background:white;border:2px solid #c8cfdd;border-radius:12px;position:relative;overflow:hidden;box-shadow:0 2px 8px #00000010}
-canvas{width:100%;height:100%;display:block;touch-action:none}
-.hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;color:#98a2b3;pointer-events:none}
+.stage{position:absolute}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#guides{pointer-events:none}
+#canvas{touch-action:none}
+.hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;color:#98a2b3;pointer-events:none;white-space:nowrap}
 .info{width:min(96vw,900px);margin:0 auto 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .card{background:white;border:1px solid #dce1ed;border-radius:9px;padding:9px;text-align:center}
 .card b{display:block;font-size:16px;color:#142d78}.card span{font-size:10px;color:#667085}
-@media(max-width:650px){.toolbar{gap:6px}.toolbar>*{max-width:100%}#status{width:100%;margin-left:0}.info{grid-template-columns:repeat(2,1fr)}.canvas-wrap{padding:8px}.canvas-box{height:62vh}}
+
+/* Phone, portrait and landscape: one screen, writing area fills the free space */
+@media(max-width:650px),(max-height:500px) and (pointer:coarse){
+  body{height:100vh;height:100dvh;overflow:hidden}
+  header{padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}
+  header h1{font-size:15px}
+  header p{display:none}
+  .toolbar{display:grid;grid-template-columns:40px 92px 40px minmax(0,1fr) auto;gap:6px;padding:8px 8px 4px}
+  select,input{height:42px;font-size:16px}
+  .f-lang,.f-char{font-size:0}
+  .f-lang{grid-area:1 / 1 / 2 / 4}
+  .f-lang select,.f-char select{width:100%}
+  .f-char{grid-area:2 / 2}
+  #character{font-size:22px}
+  .prev{grid-area:2 / 1}
+  .next{grid-area:2 / 3}
+  .f-demo{grid-area:1 / 4;justify-self:end;font-size:11px}
+  #demo{width:52px!important}
+  .check{grid-area:1 / 5}
+  .nav{width:40px;height:42px;padding:0}
+  #status{grid-area:2 / 4 / 3 / 6;align-self:center;margin:0;font-size:11px;line-height:14px;height:42px;overflow:hidden}
+  .canvas-wrap{order:1;flex:1;min-height:0;padding:6px 8px}
+  .canvas-box{width:100%;height:100%}
+  .info{order:2;width:100%;margin:0;padding:0 8px 6px;gap:4px}
+  .card{padding:3px}
+  .card b{font-size:13px}
+  .actions{order:3;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px 8px}
+  .actions button{height:50px;padding:0 2px;font-size:13px}
+  .data{order:4;flex-wrap:nowrap;gap:6px;border:0;padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+  .data button{flex:1;height:36px;font-size:12px;padding:0 4px}
+  .data .danger{margin-left:18px}
+}
+@media(max-height:500px) and (pointer:coarse){
+  body{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto auto 1fr auto auto}
+  header{display:none}
+  .canvas-wrap{grid-column:1;grid-row:1 / 6}
+  .toolbar,.actions,.data,.info{grid-column:2}
+  .toolbar{grid-row:1}
+  .info{grid-row:2}
+  .actions{grid-row:4;grid-template-columns:repeat(3,1fr)}
+  .actions button{height:42px}
+  .data{grid-row:5}
+}
 </style>
 </head>
 <body>
@@ -34,33 +84,46 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 </header>
 
 <div class="toolbar">
-<label>Language
+<label class="f-lang">Language
 <select id="language">
 <option value="Malayalam">Malayalam</option>
 <option value="English">English</option>
 <option value="Hindi">Hindi</option>
 </select>
 </label>
-<label>Character
+<button class="secondary nav prev" id="prev" aria-label="Previous character">◀</button>
+<label class="f-char">Character
 <select id="character"></select>
 </label>
-<label>Demo
+<button class="secondary nav next" id="next" aria-label="Next character">▶</button>
+<label class="f-demo">Demo
 <input id="demo" type="number" min="1" value="1" style="width:70px">
 </label>
-<button class="primary" id="start">● Start</button>
-<button class="secondary" id="clear">Clear</button>
-<button class="primary" id="save" disabled>Save Demo</button>
-<button class="secondary" id="replay" disabled>Replay</button>
-<button class="secondary" id="export">Export JSON</button>
-<button class="secondary" id="exportCsv">Export CSV</button>
-<button class="danger" id="clearData">Delete All</button>
+<label class="check"><input id="showGuides" type="checkbox" checked>Lines</label>
 <span id="status">Ready — select a character and start recording.</span>
 </div>
 
+<div class="actions">
+<button class="primary" id="start">● Start</button>
+<button class="secondary" id="undo" disabled>↶ Undo</button>
+<button class="secondary" id="clear">Clear</button>
+<button class="primary" id="save" disabled>Save Demo</button>
+<button class="secondary" id="replay" disabled>Replay</button>
+</div>
+
+<div class="data">
+<button class="secondary" id="export">Export JSON</button>
+<button class="secondary" id="exportCsv">Export CSV</button>
+<button class="danger" id="clearData">Delete All</button>
+</div>
+
 <div class="canvas-wrap">
-<div class="canvas-box">
+<div class="canvas-box" id="box">
+<div class="stage" id="stage">
+<canvas id="guides"></canvas>
 <canvas id="canvas"></canvas>
-<div class="hint" id="hint">Draw here</div>
+</div>
+<div class="hint" id="hint">Tap Start, then draw here</div>
 </div>
 </div>
 
@@ -78,23 +141,21 @@ English:["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R"
 Hindi:["अ","आ","इ","ई","उ","ऊ","ऋ","ए","ऐ","ओ","औ","क","ख","ग","घ","ङ","च","छ","ज","झ","ञ","ट","ठ","ड","ढ","ण","त","थ","द","ध","न","प","फ","ब","भ","म","य","र","ल","व","श","ष","स","ह","क्ष","त्र","ज्ञ","श्र","ं","ः","ँ","़"]
 };
 
-const lang=document.getElementById("language"),char=document.getElementById("character");
-const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");
-const startBtn=document.getElementById("start");
-const clearBtn=document.getElementById("clear");
-const saveBtn=document.getElementById("save");
-const replayBtn=document.getElementById("replay");
-const exportBtn=document.getElementById("export");
-const exportCsvBtn=document.getElementById("exportCsv");
-const clearDataBtn=document.getElementById("clearData");
-const demoInput=document.getElementById("demo");
-const hint=document.getElementById("hint");
-const strokeCount=document.getElementById("strokeCount");
-const pointCount=document.getElementById("pointCount");
-const pathLength=document.getElementById("pathLength");
-const device=document.getElementById("device");
-const statusEl=document.getElementById("status");
+const $=id=>document.getElementById(id);
+const lang=$("language"),char=$("character");
+const canvas=$("canvas"),ctx=canvas.getContext("2d");
+const guides=$("guides"),gctx=guides.getContext("2d");
+const box=$("box"),stage=$("stage");
+const startBtn=$("start"),undoBtn=$("undo"),clearBtn=$("clear"),saveBtn=$("save"),replayBtn=$("replay");
+const exportBtn=$("export"),exportCsvBtn=$("exportCsv"),clearDataBtn=$("clearData");
+const prevBtn=$("prev"),nextBtn=$("next"),showGuides=$("showGuides");
+const demoInput=$("demo"),hint=$("hint");
+const strokeCount=$("strokeCount"),pointCount=$("pointCount"),pathLength=$("pathLength");
+const device=$("device"),statusEl=$("status");
 let strokes=[],current=null,recording=false,startTime=0;
+let activePointer=null,replayTimer=null;
+/* W,H: drawing coordinate size. scale: screen pixels per drawing unit (1 unless the screen changed mid-drawing) */
+let W=0,H=0,scale=1;
 let dataset=JSON.parse(localStorage.getItem("multilingual_lfd_dataset_v1")||"[]");
 
 function nextDemo(){
@@ -109,37 +170,69 @@ function populate(){
 }
 populate();
 
-function resize(){
-  const r=canvas.getBoundingClientRect(),d=Math.max(1,devicePixelRatio||1);
-  canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);
-  ctx.lineCap="round";ctx.lineJoin="round";
+/* Writing lines live on their own canvas, so they are never part of the recorded data */
+function drawGuides(){
+  gctx.clearRect(0,0,W,H);
+  if(!showGuides.checked)return;
+  const line=(y,color,dash)=>{gctx.strokeStyle=color;gctx.lineWidth=1.5;gctx.setLineDash(dash||[]);gctx.beginPath();gctx.moveTo(8,y);gctx.lineTo(W-8,y);gctx.stroke();};
+  if(lang.value==="English"){
+    const gap=Math.min(H*0.2,W*0.22),top=H/2-gap*1.5;
+    ["#e5737a","#6d9eeb","#6d9eeb","#e5737a"].forEach((c,i)=>line(top+i*gap,c,i===1?[7,6]:null));
+  }else{
+    const gap=Math.min(H*0.38,W*0.45),top=H/2-gap/2;
+    line(top,"#6d9eeb");line(top+gap,"#6d9eeb");
+  }
 }
-resize();addEventListener("resize",resize);
+
+function resize(){
+  const bw=box.clientWidth,bh=box.clientHeight,d=Math.max(1,devicePixelRatio||1);
+  if(!bw||!bh)return;
+  /* Keep the same coordinates while something is on the canvas, so one demo never mixes two sizes */
+  if(!strokes.length&&!current){W=bw;H=bh;}
+  scale=Math.min(bw/W,bh/H);
+  const cw=W*scale,ch=H*scale;
+  Object.assign(stage.style,{width:cw+"px",height:ch+"px",left:(bw-cw)/2+"px",top:(bh-ch)/2+"px"});
+  [[canvas,ctx],[guides,gctx]].forEach(([c,x])=>{
+    c.width=Math.round(cw*d);c.height=Math.round(ch*d);x.setTransform(d*scale,0,0,d*scale,0,0);
+  });
+  ctx.lineCap="round";ctx.lineJoin="round";
+  drawGuides();redraw();
+}
 
 function persist(){localStorage.setItem("multilingual_lfd_dataset_v1",JSON.stringify(dataset));}
-function clearCanvas(){ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);strokes=[];current=null;updateStats();}
+function stopReplay(){clearTimeout(replayTimer);}
+function clearCanvas(){stopReplay();strokes=[];current=null;activePointer=null;resize();ctx.clearRect(0,0,W,H);updateStats();}
 function pt(e){
   const r=canvas.getBoundingClientRect();
-  return{x:e.clientX-r.left,y:e.clientY-r.top,t:(performance.now()-startTime)/1000,
+  return{x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale,t:(performance.now()-startTime)/1000,
     pressure:e.pressure>0?e.pressure:null,pointerType:e.pointerType||"unknown"};
 }
 function seg(a,b){ctx.strokeStyle="#111827";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+function dot(p){ctx.fillStyle="#111827";ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fill();}
+function redraw(){
+  ctx.clearRect(0,0,W,H);
+  [...strokes,...(current?[current]:[])].forEach(s=>s.points.forEach((p,i)=>i?seg(s.points[i-1],p):dot(p)));
+}
 
 canvas.addEventListener("pointerdown",e=>{
- if(!recording)return;e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ if(!recording)return;e.preventDefault();
+ if(current)return; /* ignore a second finger or resting palm */
+ stopReplay();activePointer=e.pointerId;
+ try{canvas.setPointerCapture(e.pointerId)}catch(_){}
  current={id:strokes.length+1,points:[{...pt(e),event:"down"}]};
- ctx.fillStyle="#111827";ctx.beginPath();ctx.arc(current.points[0].x,current.points[0].y,2.5,0,7);ctx.fill();updateStats();
+ dot(current.points[0]);updateStats();
 });
 canvas.addEventListener("pointermove",e=>{
- if(!recording||!current)return;e.preventDefault();
+ if(!recording||!current||e.pointerId!==activePointer)return;e.preventDefault();
  const p={...pt(e),event:"move"},last=current.points.at(-1);current.points.push(p);seg(last,p);updateStats();
 });
 canvas.addEventListener("pointerup",e=>{
- if(!recording||!current)return;e.preventDefault();
+ if(!recording||!current||e.pointerId!==activePointer)return;e.preventDefault();
  const p={...pt(e),event:"up"},last=current.points.at(-1);if(Math.hypot(p.x-last.x,p.y-last.y)>0)seg(last,p);
  current.points.push(p);strokes.push(current);current=null;updateStats();
 });
-canvas.addEventListener("pointercancel",e=>{if(recording&&current){strokes.push(current);current=null;updateStats();}});
+canvas.addEventListener("pointercancel",e=>{if(recording&&current&&e.pointerId===activePointer){strokes.push(current);current=null;updateStats();}});
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
 
 function process(){
  if(current){strokes.push(current);current=null}
@@ -155,15 +248,21 @@ function process(){
    prev=p;pv=v;return q;
   })};
  });
- return{metadata:{project:"Multilingual Alphabet LfD",language:lang.value,character:char.value,demo_id:Number(demoInput.value),created_at:new Date().toISOString(),canvas_width:canvas.clientWidth,canvas_height:canvas.clientHeight,stroke_count:strokes.length,point_count:all.length,total_path_length_pixels:+total.toFixed(4),coordinate_normalization:"bounding-box 0..1"},trajectory};
+ return{metadata:{project:"Multilingual Alphabet LfD",language:lang.value,character:char.value,demo_id:Number(demoInput.value),created_at:new Date().toISOString(),canvas_width:Math.round(W),canvas_height:Math.round(H),stroke_count:strokes.length,point_count:all.length,total_path_length_pixels:+total.toFixed(4),coordinate_normalization:"bounding-box 0..1"},trajectory};
 }
 
 function save(){
  try{
-  const d=process();dataset.push(d);persist();recording=false;
-  startBtn.disabled=false;saveBtn.disabled=true;replayBtn.disabled=false;
+  const d=process();dataset.push(d);
+  let stored=true;try{persist()}catch(_){stored=false}
+  recording=false;
+  startBtn.disabled=false;saveBtn.disabled=true;undoBtn.disabled=true;replayBtn.disabled=false;
   demoInput.value=nextDemo();
   statusEl.textContent=`Saved ${d.metadata.language} ${d.metadata.character} — Demo ${d.metadata.demo_id}.`;
+  if(!stored){
+    statusEl.textContent="Storage full: export now, before closing this page.";
+    alert("Browser storage is full. This demo is only held in memory. Export JSON now, before closing or reloading the page.");
+  }
  }catch(e){alert(e.message)}
 }
 function download(name,text,type){
@@ -182,14 +281,20 @@ function exportCSV(){
  download("multilingual_lfd_trajectories.csv",rows.map(r=>r.map(esc).join(",")).join("\n"),"text/csv");
 }
 function replay(){
- if(!strokes.length)return;ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+ if(!strokes.length)return;stopReplay();ctx.clearRect(0,0,W,H);
  const ps=strokes.flatMap(s=>s.points);let i=0;
- function n(){if(i>=ps.length)return;const p=ps[i],q=ps[i-1];if(q&&p.event!=="down"&&q.event!=="up")seg(q,p);i++;setTimeout(n,8)}n();
+ function n(){if(i>=ps.length)return;const p=ps[i],q=ps[i-1];if(p.event==="down")dot(p);else if(q)seg(q,p);i++;replayTimer=setTimeout(n,8)}n();
 }
 function updateStats(){
  const pts=strokes.reduce((n,s)=>n+s.points.length,0)+(current?current.points.length:0);
  let len=0;strokes.forEach(s=>{for(let i=1;i<s.points.length;i++)len+=Math.hypot(s.points[i].x-s.points[i-1].x,s.points[i].y-s.points[i-1].y)});
  strokeCount.textContent=strokes.length+(current?1:0);pointCount.textContent=pts;pathLength.textContent=Math.round(len);device.textContent=current?.points.at(-1)?.pointerType||"—";
+ undoBtn.disabled=!recording||!strokes.length;
+}
+function undo(){
+ if(!recording||current||!strokes.length)return;
+ strokes.pop();redraw();updateStats();
+ statusEl.textContent="Last stroke removed.";
 }
 function deleteAll(){
  if(!dataset.length)return alert("No saved data.");
@@ -199,27 +304,36 @@ function resetControls(){
   recording=false;
   startBtn.disabled=false;
   saveBtn.disabled=true;
+  undoBtn.disabled=true;
   replayBtn.disabled=true;
   hint.style.display="";
+}
+function characterChanged(){
+  demoInput.value=nextDemo();
+  resetControls();
+  clearCanvas();
+  statusEl.textContent=`${lang.value} — ${char.value} selected.`;
+}
+function step(n){
+  const count=char.options.length;
+  char.selectedIndex=(char.selectedIndex+n+count)%count;
+  characterChanged();
 }
 
 lang.addEventListener("change",()=>{
   populate();
-  clearCanvas();
   resetControls();
+  clearCanvas();
   statusEl.textContent=`${lang.value} selected.`;
 });
-
-char.addEventListener("change",()=>{
-  demoInput.value=nextDemo();
-  clearCanvas();
-  resetControls();
-  statusEl.textContent=`${lang.value} — ${char.value} selected.`;
-});
+char.addEventListener("change",characterChanged);
+prevBtn.addEventListener("click",()=>step(-1));
+nextBtn.addEventListener("click",()=>step(1));
+showGuides.addEventListener("change",drawGuides);
 
 startBtn.addEventListener("click",()=>{
-  clearCanvas();
   recording=true;
+  clearCanvas();
   startTime=performance.now();
   startBtn.disabled=true;
   saveBtn.disabled=false;
@@ -233,11 +347,15 @@ clearBtn.addEventListener("click",()=>{
   statusEl.textContent="Canvas cleared.";
 });
 
+undoBtn.addEventListener("click",undo);
 saveBtn.addEventListener("click",save);
 replayBtn.addEventListener("click",replay);
 exportBtn.addEventListener("click",exportJSON);
 exportCsvBtn.addEventListener("click",exportCSV);
 clearDataBtn.addEventListener("click",deleteAll);
+
+new ResizeObserver(resize).observe(box);
+resize();
 </script>
 </body>
 </html>
